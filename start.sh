@@ -7,6 +7,7 @@ rm -f /etc/apache2/mods-enabled/mpm_event.* /etc/apache2/mods-enabled/mpm_worker
 [ -e /etc/apache2/mods-enabled/mpm_prefork.load ] || a2enmod mpm_prefork >/dev/null
 ROOT=/var/www/html
 if [ ! -f "$ROOT/index.php" ]; then cp -a /opt/piprapay/. "$ROOT"/; fi
+cp /opt/bridge/sms-hook.php "$ROOT/sms-hook.php"
 chown -R www-data:www-data "$ROOT"
 PORT="${PORT:-80}"
 sed -ri "s/^Listen .*/Listen ${PORT}/" /etc/apache2/ports.conf

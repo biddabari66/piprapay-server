@@ -9,6 +9,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends libzip-dev libp
  && printf 'upload_max_filesize=16M\npost_max_size=20M\nmemory_limit=256M\nmax_execution_time=120\nexpose_php=Off\n' > /usr/local/etc/php/conf.d/piprapay.ini \
  && rm -rf /var/lib/apt/lists/*
 COPY app/ /opt/piprapay/
+COPY bridge/ /opt/bridge/
 COPY start.sh /usr/local/bin/start.sh
 RUN chmod +x /usr/local/bin/start.sh
 CMD ["/usr/local/bin/start.sh"]
