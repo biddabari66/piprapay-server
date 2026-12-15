@@ -10,6 +10,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends libzip-dev libp
  && rm -rf /var/lib/apt/lists/*
 COPY app/ /opt/piprapay/
 COPY bridge/ /opt/bridge/
+RUN cp /opt/bridge/sms-bridge.conf /etc/apache2/conf-enabled/sms-bridge.conf
 COPY start.sh /usr/local/bin/start.sh
 RUN chmod +x /usr/local/bin/start.sh
 CMD ["/usr/local/bin/start.sh"]

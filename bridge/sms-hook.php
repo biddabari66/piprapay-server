@@ -6,7 +6,7 @@
  * bKash / Nagad / Rocket payment SMS to PipraPay, using the same companion protocol.
  *
  * Forwarder settings:
- *   URL:     https://<your-piprapay>/sms-hook.php
+ *   URL:     https://<your-piprapay>/sms-hook
  *   Method:  POST, JSON body {"from":"%from%","text":"%text%","sentStamp":%sentStamp%,"sim":"%sim%"}
  *   Header:  X-PP-Code: <one-time code from PipraPay > Devices > Connect Device>
  * The code is exchanged for a device token on first use and kept in a private folder.
@@ -30,7 +30,7 @@ $from = (string)($in['from'] ?? $in['sender'] ?? '');
 $text = (string)($in['text'] ?? $in['message'] ?? '');
 if ($from === '' || $text === '') out(400, ['status' => 'false', 'message' => 'from and text are required']);
 
-$dir = __DIR__ . '/pp-content/sms-bridge';
+$dir = '/var/www/html/pp-content/sms-bridge';
 if (!is_dir($dir)) { @mkdir($dir, 0700, true); }
 if (!file_exists("$dir/.htaccess")) { @file_put_contents("$dir/.htaccess", "Require all denied\n"); }
 $stateFile = "$dir/state.json";
