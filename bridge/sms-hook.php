@@ -8,7 +8,8 @@
  * Forwarder settings:
  *   URL:     https://<your-piprapay>/sms-hook
  *   Method:  POST, JSON body {"from":"%from%","text":"%text%","sentStamp":%sentStamp%,"sim":"%sim%"}
- *   Header:  X-PP-Code: <one-time code from PipraPay > Devices > Connect Device>
+ *   Code:    https://<your-piprapay>/sms-hook?code=<one-time code from PipraPay > Devices > Connect Device>
+ *            (or header X-PP-Code, or "code" in the JSON body)
  * The code is exchanged for a device token on first use and kept in a private folder.
  */
 header('Content-Type: application/json');
@@ -17,14 +18,15 @@ function out($code, $arr) { http_response_code($code); echo json_encode($arr); e
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') out(405, ['status' => 'false', 'message' => 'POST only']);
 
-$code = trim($_SERVER['HTTP_X_PP_CODE'] ?? '');
-if ($code === '' || strlen($code) > 128 || !preg_match('/^[A-Za-z0-9_-]+$/', $code)) {
-    out(401, ['status' => 'false', 'message' => 'Missing or invalid X-PP-Code header']);
-}
-
+// the code may come as a header, as ?code= in the URL (easiest to set in forwarder apps), or as "code" in the JSON body
+$code = trim($_SERVER['HTTP_X_PP_CODE'] ?? ($_GET['code'] ?? ''));
 $raw = file_get_contents('php://input', false, null, 0, 16384);
 $in = json_decode($raw, true);
 if (!is_array($in)) out(400, ['status' => 'false', 'message' => 'Body must be JSON']);
+if ($code === '') $code = trim((string)($in['code'] ?? ''));
+if ($code === '' || strlen($code) > 128 || !preg_match('/^[A-Za-z0-9_-]+$/', $code)) {
+    out(401, ['status' => 'false', 'message' => 'Missing or invalid code: add ?code=<Devices > Connect Device code> to the URL']);
+}
 
 $from = (string)($in['from'] ?? $in['sender'] ?? '');
 $text = (string)($in['text'] ?? $in['message'] ?? '');
