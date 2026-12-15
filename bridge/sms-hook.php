@@ -19,12 +19,14 @@ function out($code, $arr) { http_response_code($code); echo json_encode($arr); e
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') out(405, ['status' => 'false', 'message' => 'POST only']);
 
 // the code may come as a header, as ?code= in the URL (easiest to set in forwarder apps), or as "code" in the JSON body
-$code = trim($_SERVER['HTTP_X_PP_CODE'] ?? ($_GET['code'] ?? ''));
+$codeOk = fn($c) => $c !== '' && strlen($c) <= 128 && preg_match('/^[A-Za-z0-9_-]+$/', $c);
+$code = '';
+foreach ([$_GET['code'] ?? '', $_SERVER['HTTP_X_PP_CODE'] ?? ''] as $c) { $c = trim((string)$c); if ($codeOk($c)) { $code = $c; break; } }
 $raw = file_get_contents('php://input', false, null, 0, 16384);
 $in = json_decode($raw, true);
 if (!is_array($in)) out(400, ['status' => 'false', 'message' => 'Body must be JSON']);
 if ($code === '') $code = trim((string)($in['code'] ?? ''));
-if ($code === '' || strlen($code) > 128 || !preg_match('/^[A-Za-z0-9_-]+$/', $code)) {
+if (!$codeOk($code)) {
     out(401, ['status' => 'false', 'message' => 'Missing or invalid code: add ?code=<Devices > Connect Device code> to the URL']);
 }
 
